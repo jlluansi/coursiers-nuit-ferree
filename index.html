@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Coursiers de la Nuit-Ferrée</title>
+  <meta name="theme-color" content="#0e0d0c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Coursiers">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ÉCRAN 1 : la taverne -->
+  <main id="screen-taverne" class="screen">
+    <header class="hero-band">
+      <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <radialGradient id="corona" cx="50%" cy="50%" r="50%">
+            <stop offset="55%" stop-color="var(--fanal)" stop-opacity="0"/>
+            <stop offset="70%" stop-color="var(--fanal)" stop-opacity=".55"/>
+            <stop offset="100%" stop-color="var(--fanal)" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="100" cy="100" r="98" fill="url(#corona)"/>
+        <circle cx="100" cy="100" r="62" fill="var(--soot)" stroke="var(--ring)" stroke-width="3"/>
+        <circle cx="100" cy="100" r="54" fill="none" stroke="var(--iron)" stroke-width="2" stroke-dasharray="3 6"/>
+      </svg>
+      <p class="kicker">L'Ordre des Coursiers · Lanterneuve</p>
+      <h1>Les Coursiers de la Nuit-Ferrée</h1>
+    </header>
+
+    <section class="panel" id="hero-panel">
+      <label for="hero-name">Nom de ton Coursier</label>
+      <input id="hero-name" type="text" maxlength="24" autocomplete="off" placeholder="Ex. : Kael">
+      <div class="hero-stats">
+        <div><span class="stat-label">Classe</span><span class="stat-value">Ombre</span></div>
+        <div><span class="stat-label">Niveau</span><span class="stat-value" id="hero-level">1</span></div>
+        <div><span class="stat-label">Or</span><span class="stat-value" id="hero-gold">0</span></div>
+        <div><span class="stat-label">Sorties</span><span class="stat-value" id="hero-runs">0</span></div>
+      </div>
+      <div id="hero-items" class="items"></div>
+    </section>
+
+    <section class="panel quest">
+      <p class="board-label">Tableau des quêtes de Mère Gaude</p>
+      <h2>Le message scellé</h2>
+      <p>Porte un pli au Relais des Saules, hors des murs, et rapporte la réponse du gardien. Ne brise pas le sceau.</p>
+      <fieldset class="distances">
+        <legend>Distance du jour</legend>
+        <label><input type="radio" name="km" value="5" checked><span>5 km</span></label>
+        <label><input type="radio" name="km" value="8"><span>8 km</span></label>
+        <label><input type="radio" name="km" value="10"><span>10 km</span></label>
+      </fieldset>
+    </section>
+
+    <section class="panel">
+      <label for="voice-select">Voix du narrateur</label>
+      <div class="row">
+        <select id="voice-select"></select>
+        <button id="voice-test" class="ghost" type="button">Écouter</button>
+      </div>
+      <p class="hint" id="voice-hint"></p>
+      <label class="check"><input type="checkbox" id="simulate"> Mode simulation (tester sans courir)</label>
+    </section>
+
+    <button id="start" class="primary" type="button">Partir</button>
+    <p class="hint center">Avant de partir : mets ton iPhone en « Verrouillage auto : Jamais » (Réglages, Luminosité et affichage) et branche tes écouteurs. L'écran doit rester allumé pendant la course.</p>
+    <p class="hint center" id="start-error" role="alert"></p>
+  </main>
+
+  <!-- ÉCRAN 2 : la course -->
+  <main id="screen-course" class="screen" hidden>
+    <div class="run-top">
+      <p id="run-status" class="run-status">Au Fanal Boiteux</p>
+      <div class="hearts" id="hearts" aria-label="Cœurs"></div>
+    </div>
+
+    <div class="run-figures">
+      <div class="big"><span id="run-km">0,00</span><small>km sur <span id="run-target">5</span></small></div>
+      <div><span id="run-time">0:00</span><small>temps</small></div>
+      <div><span id="run-pace">–</span><small>min/km</small></div>
+      <div><span id="run-gold">0</span><small>or</small></div>
+    </div>
+
+    <div class="progress" aria-hidden="true"><div id="run-progress"></div><span class="mid"></span></div>
+
+    <div class="subtitle" id="subtitle">
+      <span class="who" id="subtitle-who">Narrateur</span>
+      <p id="subtitle-text">…</p>
+    </div>
+
+    <div class="trial" id="trial" hidden>
+      <div class="trial-bar"><div id="trial-fill"></div></div>
+    </div>
+
+    <div class="sim" id="sim-controls" hidden>
+      <p class="sim-label">Simulation</p>
+      <div class="sim-speeds">
+        <button type="button" data-speed="0">Arrêt</button>
+        <button type="button" data-speed="1.4">Marche</button>
+        <button type="button" data-speed="2.8" class="on">Course</button>
+        <button type="button" data-speed="4.2">Sprint</button>
+      </div>
+      <div class="sim-turns">
+        <button type="button" data-turn="-90">Tourner à gauche</button>
+        <button type="button" data-turn="90">Tourner à droite</button>
+      </div>
+      <p class="hint" id="sim-info"></p>
+    </div>
+
+    <ol class="log" id="log"></ol>
+
+    <div class="run-controls">
+      <button id="btn-repeat" class="ghost" type="button">Répéter</button>
+      <button id="btn-lock" class="ghost" type="button">Verrouiller</button>
+      <button id="btn-end" class="ghost danger" type="button">Terminer</button>
+    </div>
+    <p class="hint center" id="gps-info"></p>
+  </main>
+
+  <!-- Verrou anti-touches -->
+  <div id="lock" class="lock" hidden>
+    <p class="lock-km"><span id="lock-km">0,00</span> km</p>
+    <p class="lock-status" id="lock-status"></p>
+    <button id="lock-hold" type="button" class="lock-hold">Maintenir pour déverrouiller<span id="lock-fill"></span></button>
+  </div>
+
+  <!-- ÉCRAN 3 : le bilan -->
+  <main id="screen-fin" class="screen" hidden>
+    <header class="fin-head">
+      <p class="kicker">Bilan de la sortie</p>
+      <h1 id="fin-title">De retour au Fanal Boiteux</h1>
+    </header>
+    <div class="run-figures fin-figures">
+      <div><span id="fin-km">0</span><small>km</small></div>
+      <div><span id="fin-time">0:00</span><small>temps</small></div>
+      <div><span id="fin-xp">0</span><small>XP gagnée</small></div>
+      <div><span id="fin-gold">0</span><small>or</small></div>
+    </div>
+    <section class="panel">
+      <h2>Butin rapporté</h2>
+      <div id="fin-items" class="items"></div>
+    </section>
+    <section class="panel">
+      <h2>Journal</h2>
+      <ol class="log" id="fin-log"></ol>
+    </section>
+    <button id="btn-home" class="primary" type="button">Retour à la taverne</button>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
